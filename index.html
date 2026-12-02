@@ -1152,8 +1152,9 @@
     }
 
     // Determine heat reaching each connected hypocaust section.
-    // A section adjacent to a furnace starts at heat distance 0, then heat
-    // travels through connected hypocaust squares and dissipates after 8 steps.
+    // Each of the five heat levels spans two hypocaust squares:
+    // level 5 (hottest) = distances 0-1, level 4 = 2-3,
+    // level 3 = 4-5, level 2 = 6-7, and level 1 = 8-9.
     const hypocaustSet = new Set(hypocausts.map(h => cellKey(h)));
     const heat = new Map();
     const heatQueue = [];
@@ -1166,7 +1167,7 @@
     }
     while(heatQueue.length){
       const cur=heatQueue.shift();
-      if(cur.d>=8) continue;
+      if(cur.d>=9) continue;
       for(const [ix,iy] of [[cur.ix+1,cur.iy],[cur.ix-1,cur.iy],[cur.ix,cur.iy+1],[cur.ix,cur.iy-1]]){
         const key=`${ix},${iy}`;
         if(hypocaustSet.has(key) && !heat.has(key)){ heat.set(key,cur.d+1); heatQueue.push({ix,iy,d:cur.d+1}); }
@@ -1399,9 +1400,8 @@
         ctx.strokeStyle = `rgba(190,45,35,${0.48+0.40*intensity})`;
         ctx.lineWidth = Math.max(4.8,c.w*.055);
         ctx.lineCap = "round";
-        // Heat becomes visually weaker with distance: fewer steam/heat lines
-        // are shown on tiles farther from the furnace.
-        const lineCount = hd<=0 ? 5 : hd<=2 ? 4 : hd<=4 ? 3 : hd<=6 ? 2 : 1;
+        // Each heat level lasts for two squares before dropping one level.
+        const lineCount = hd<=1 ? 5 : hd<=3 ? 4 : hd<=5 ? 3 : hd<=7 ? 2 : 1;
         for(let i=0;i<lineCount;i++){
           const k = i-(lineCount-1)/2;
           const phase = now/1200 + i*.72 + hd*.25;
@@ -1427,9 +1427,8 @@
         ctx.strokeStyle = `rgba(190,45,35,${0.48+0.40*intensity})`;
         ctx.lineWidth = Math.max(4.8,c.w*.055);
         ctx.lineCap = "round";
-        // Heat becomes visually weaker with distance: fewer steam/heat lines
-        // are shown on tiles farther from the furnace.
-        const lineCount = hd<=0 ? 5 : hd<=2 ? 4 : hd<=4 ? 3 : hd<=6 ? 2 : 1;
+        // Each heat level lasts for two squares before dropping one level.
+        const lineCount = hd<=1 ? 5 : hd<=3 ? 4 : hd<=5 ? 3 : hd<=7 ? 2 : 1;
         for(let i=0;i<lineCount;i++){
           const k = i-(lineCount-1)/2;
           const phase = now/1200 + i*.72 + hd*.25;
